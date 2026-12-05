@@ -13,7 +13,8 @@ Pro stálý podpis APK (aktualizace přes sebe) nastav secrets `ANDROID_KEYSTORE
 Musicore funguje bez účtu jen lokálně. Pro synchronizaci knihovny a playlistů mezi zařízeními si každý
 připojí **vlastní** Supabase projekt (zdarma): spusť [`supabase/setup.sql`](supabase/setup.sql) v SQL Editoru,
 pak v appce Nastavení → Účet a synchronizace vlož Project URL a veřejný (publishable/anon) klíč, připoj
-a přihlas se e-mailem a heslem. Návod i SQL jsou přímo v appce (tlačítko „Návod a SQL skript“).
+a přihlas se e-mailem a heslem. **Podrobný návod krok za krokem: [docs/SUPABASE.md](docs/SUPABASE.md).**
+Zkrácený návod i SQL jsou také přímo v appce (tlačítko „Návod a SQL skript“).
 
 ## Funkce
 - Záložky Objevovat, Knihovna, Playlisty, Cloud, Nastavení.
