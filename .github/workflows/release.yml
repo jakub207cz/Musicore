@@ -66,7 +66,6 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
           Copy-Item "build\installer\Musicore-Setup-$env:VERSION.exe" dist\
-          Compress-Archive -Path 'build\windows\x64\runner\Release\*' -DestinationPath "dist\Musicore-$env:VERSION-windows-portable.zip" -Force
           Get-ChildItem dist
       - uses: actions/upload-artifact@v4
         with:
@@ -110,13 +109,12 @@ jobs:
             echo "::warning::Secrets ANDROID_KEYSTORE_* nejsou nastavené, APK se podepíše debug klíčem."
           fi
       - run: flutter pub get
-      - run: flutter build apk --release --split-per-abi --build-name=${{ env.VERSION }} --build-number=${{ github.run_number }}
+      - run: flutter build apk --release --target-platform android-arm64 --build-name=${{ env.VERSION }} --build-number=${{ github.run_number }}
       - name: Balíčky
         run: |
           mkdir -p dist
           out=build/app/outputs/flutter-apk
-          cp "$out/app-arm64-v8a-release.apk" "dist/Musicore-$VERSION-android-arm64.apk"
-          cp "$out/app-armeabi-v7a-release.apk" "dist/Musicore-$VERSION-android-armv7.apk"
+          cp "$out/app-release.apk" "dist/Musicore-$VERSION-android.apk"
           ls -la dist
       - uses: actions/upload-artifact@v4
         with:
@@ -172,6 +170,8 @@ jobs:
           files: dist/*
           body: |
             ## Ke stažení
-            - **Windows:** `Musicore-Setup-${{ needs.version.outputs.version }}.exe` (instalace pro tvůj účet, bez práv správce), nebo přenosný `…-windows-portable.zip`.
-            - **Android:** `…-android-arm64.apk` (většina telefonů a tabletů), `…-android-armv7.apk` (starší zařízení).
-            - **Linux:** `…-linux-x64.tar.gz`, rozbal a spusť `./musicore` nebo `./install.sh` (potřebuje `libmpv`, např. `sudo apt install libmpv2`).
+            - **Windows:** `Musicore-Setup-${{ needs.version.outputs.version }}.exe` (instalace pro tvůj účet, bez práv správce).
+            - **Android:** `Musicore-${{ needs.version.outputs.version }}-android.apk` (64bitové telefony a tablety, tj. prakticky všechny z posledních let).
+            - **Linux:** `Musicore-${{ needs.version.outputs.version }}-linux-x64.tar.gz`, rozbal a spusť `./install.sh` (potřebuje `libmpv`, např. `sudo apt install libmpv2`).
+
+            Soubory „Source code“ pod nimi přidává GitHub automaticky, jsou to jen zdrojáky.

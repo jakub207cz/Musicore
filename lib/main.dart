@@ -29,8 +29,22 @@ class MusicoreApp extends StatelessWidget {
   final AppServices app;
 
   static ThemeData _theme(Brightness b) {
-    final scheme = ColorScheme.fromSeed(
+    var scheme = ColorScheme.fromSeed(
         seedColor: const Color(0xFF7C4DFF), brightness: b);
+    if (b == Brightness.dark) {
+      // AMOLED: čistě černé pozadí, povrchy jen lehce nad černou,
+      // aby karty, lišty a dialogy zůstaly rozlišitelné.
+      scheme = scheme.copyWith(
+        surface: Colors.black,
+        surfaceDim: Colors.black,
+        surfaceContainerLowest: Colors.black,
+        surfaceContainerLow: const Color(0xFF0B0B0D),
+        surfaceContainer: const Color(0xFF121215),
+        surfaceContainerHigh: const Color(0xFF1A1A1E),
+        surfaceContainerHighest: const Color(0xFF232328),
+        surfaceBright: const Color(0xFF2A2A30),
+      );
+    }
     final rounded12 =
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
     return ThemeData(
