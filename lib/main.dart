@@ -19,6 +19,7 @@ Future<void> main() async {
   app.library.init();
   final support = await getApplicationSupportDirectory();
   await app.playlists.load(File(p.join(support.path, 'playlists.json')));
+  await app.mix.load(File(p.join(support.path, 'mix.json')));
   app.sync.init();
   runApp(MusicoreApp(app: app));
 }

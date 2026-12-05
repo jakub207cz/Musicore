@@ -5,6 +5,7 @@ import '../services/player_service.dart';
 import 'artwork.dart';
 import 'now_playing_page.dart';
 import 'player_controls.dart';
+import 'playlist_ui.dart';
 
 /// Lišta dole. Klik otevře velký přehrávač.
 /// [floating] = mobilní vzhled: zaoblená karta nad navigací.
@@ -81,6 +82,7 @@ class NowPlayingBar extends StatelessWidget {
                         art,
                         const SizedBox(width: 12),
                         info,
+                        AddCurrentToPlaylistIcon(app: app),
                         DownloadCurrentButton(app: app),
                         play,
                         next,
@@ -109,6 +111,7 @@ class NowPlayingBar extends StatelessWidget {
                     art,
                     const SizedBox(width: 12),
                     info,
+                    AddCurrentToPlaylistIcon(app: app),
                     DownloadCurrentButton(app: app),
                     IconButton(
                         icon: const Icon(Icons.skip_previous),

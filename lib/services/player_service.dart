@@ -92,10 +92,8 @@ class PlayerService extends ChangeNotifier {
               duration: i.duration,
               thumbnailUrl: null));
     }
-    final key = i.key;
-    for (final t in library.library.tracks) {
-      if (PlaylistItem.fromTrack(t).key == key) return t;
-    }
+    final local = _localByKey()[i.key];
+    if (local != null) return local;
     return Track(
       path: 'q:${i.artist} ${i.title}',
       title: i.title,
@@ -105,6 +103,19 @@ class PlayerService extends ChangeNotifier {
       duration: i.duration,
       modified: 0,
     );
+  }
+
+  Object? _keyLib;
+  Map<String, Track> _byKey = const {};
+
+  /// Stažené skladby podle klíče položky playlistu (cache dle knihovny).
+  Map<String, Track> _localByKey() {
+    final lib = library.library;
+    if (!identical(lib, _keyLib)) {
+      _keyLib = lib;
+      _byKey = {for (final t in lib.tracks) PlaylistItem.fromTrack(t).key: t};
+    }
+    return _byKey;
   }
 
   /// Název playlistu, který právě hraje (pro časovač „po playlistu“).

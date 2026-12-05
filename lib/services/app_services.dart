@@ -7,6 +7,7 @@ import 'discover_controller.dart';
 import 'download_manager.dart';
 import 'genre_lookup.dart';
 import 'library_controller.dart';
+import 'mix_store.dart';
 import 'player_service.dart';
 import 'playlist_store.dart';
 import 'settings.dart';
@@ -16,7 +17,7 @@ import 'sync_service.dart';
 class AppServices {
   AppServices._(this.settings, this.source, this.library, this.player,
       this.downloads, this.discover, this.genres, this.sync, this.playlists,
-      this.ytPlaylists);
+      this.ytPlaylists, this.mix);
 
   final Settings settings;
   final MusicSource source;
@@ -28,6 +29,7 @@ class AppServices {
   final SyncService sync;
   final PlaylistStore playlists;
   final YoutubePlaylists ytPlaylists;
+  final MixStore mix;
 
   static AppServices create(Settings settings) {
     final source = YoutubeSource();
@@ -57,6 +59,7 @@ class AppServices {
         genres,
         SyncService(library, playlists),
         playlists,
-        yt);
+        yt,
+        MixStore());
   }
 }
