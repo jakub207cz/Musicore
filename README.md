@@ -2,7 +2,17 @@
 
 Lehký hudební přehrávač pro Windows, Android a Linux (Flutter + media_kit/mpv).
 
-## Stav (krok 2 z 4)
+## Ke stažení
+Hotové instalátory jsou v [Releases](../../releases): Windows (instalátor i přenosný ZIP), Android (APK arm64/armv7) a Linux (tar.gz).
+Sestavuje je GitHub Actions (`.github/workflows/release.yml`): push tagu `v1.2.3` vytvoří nový Release,
+ruční spuštění workflow jen sestaví soubory jako artefakty běhu.
+Pro stálý podpis APK (aktualizace přes sebe) nastav secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+`ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`; bez nich se APK podepisuje debug klíčem.
+
+## Funkce
+- Záložky Objevovat, Knihovna, Playlisty, Cloud, Nastavení.
+- Vlastní playlisty (ruční i automatické názvy), playlisty z YouTube, časovač spánku, rádio.
+- Účet a synchronizace knihovny a playlistů (jen údaje, ne soubory) přes Supabase.
 - Záložka Objevovat: hledání na YouTube, přehrávání online bez reklam (jen audio stopa), stahování.
 - Kvalita: nízká = Opus ~50–70 kb/s, střední = AAC 128 kb/s, vysoká = Opus ~160 kb/s. Nic se nepřekódovává.
 - Stažené skladby jdou do `složka/Interpret/Interpret - Název.webm|m4a`, údaje v `.musicore/downloads.json`.
