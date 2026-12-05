@@ -52,9 +52,15 @@ class MixTile extends StatelessWidget {
           subtitle: Text(
               '${items.length} skladeb ze všeho, co máš · doplňuje se samo'
               '${app.mix.settings.hasFilters ? ' · s filtry' : ''}'),
+          // Barvy natvrdo: ListTile jinak přebarví ikonu v trailing na
+          // barvu pozadí tlačítka a ikona pak není vidět.
           trailing: IconButton.filled(
             tooltip: 'Přehrát náhodně',
-            icon: const Icon(Icons.shuffle),
+            style: IconButton.styleFrom(
+              backgroundColor: scheme.primary,
+              foregroundColor: scheme.onPrimary,
+            ),
+            icon: Icon(Icons.shuffle, color: scheme.onPrimary),
             onPressed: items.isEmpty
                 ? null
                 : () => app.player.playPlaylist(mixPlaylist(items), shuffle: true),
