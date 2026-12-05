@@ -57,7 +57,7 @@ class AppServices {
         downloads,
         DiscoverController(source, yt),
         genres,
-        SyncService(library, playlists),
+        SyncService(library, playlists, settings),
         playlists,
         yt,
         MixStore());

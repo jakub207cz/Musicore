@@ -56,6 +56,21 @@ class Settings extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Vlastní Supabase projekt uživatele (prázdné = jen offline).
+  String get cloudUrl => _prefs.getString('cloudUrl') ?? '';
+  String get cloudKey => _prefs.getString('cloudKey') ?? '';
+
+  Future<void> setCloud(String url, String key) async {
+    if (url.isEmpty) {
+      await _prefs.remove('cloudUrl');
+      await _prefs.remove('cloudKey');
+    } else {
+      await _prefs.setString('cloudUrl', url);
+      await _prefs.setString('cloudKey', key);
+    }
+    notifyListeners();
+  }
+
   Future<void> setQuality(DownloadQuality q) async {
     _quality = q;
     await _prefs.setString('quality', q.name);

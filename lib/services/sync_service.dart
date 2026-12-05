@@ -7,11 +7,10 @@ import '../models/playlist.dart';
 import '../models/track.dart';
 import 'library_controller.dart';
 import 'playlist_store.dart';
+import 'settings.dart';
 
-/// Cloud projekt Musicore (Supabase). Klíč je veřejný; data chrání
-/// pravidla v databázi (každý uživatel vidí jen svoje skladby).
-const supabaseUrl = 'https://YOUR-PROJECT-ID.supabase.co';
-const supabaseKey = 'YOUR-PUBLISHABLE-KEY';
+// Cloud je volitelný: každý uživatel si připojí vlastní Supabase projekt
+// (URL + veřejný klíč v Nastavení). Bez něj appka běží jen lokálně.
 
 /// Skladba uložená v cloudu (jen údaje, ne soubor).
 class CloudTrack {
@@ -65,8 +64,9 @@ Map<String, dynamic> trackRow(Track t) => {
 
 /// Účet a synchronizace knihovny (jen názvy, interpreti, žánry, odkazy).
 class SyncService extends ChangeNotifier {
-  SyncService(this.library, this.playlists);
+  SyncService(this.library, this.playlists, this.settings);
 
+  final Settings settings;
   final LibraryController library;
   final PlaylistStore playlists;
   bool ready = false;
@@ -78,20 +78,70 @@ class SyncService extends ChangeNotifier {
 
   SupabaseClient get _db => Supabase.instance.client;
   User? get user => ready ? _db.auth.currentUser : null;
+  StreamSubscription<AuthState>? _authSub;
+  bool _hooked = false;
+
+  /// Je připojený vlastní Supabase projekt?
+  bool get configured => settings.cloudUrl.isNotEmpty;
 
   Future<void> init() async {
-    try {
-      await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseKey);
-      ready = true;
-      _db.auth.onAuthStateChange.listen((_) => notifyListeners());
+    if (!_hooked) {
+      _hooked = true;
       library.addListener(_onLibraryChanged);
       playlists.onLocalChange = _onLibraryChanged;
+    }
+    if (!configured) {
+      ready = false;
+      error = null;
+      notifyListeners();
+      return;
+    }
+    try {
+      await Supabase.initialize(
+          url: settings.cloudUrl, publishableKey: settings.cloudKey);
+      ready = true;
+      error = null;
+      await _authSub?.cancel();
+      _authSub = _db.auth.onAuthStateChange.listen((_) => notifyListeners());
       notifyListeners();
       if (user != null) unawaited(sync());
     } catch (e) {
+      ready = false;
       error = 'Cloud není dostupný: $e';
       notifyListeners();
     }
+  }
+
+  Future<void> _teardown() async {
+    await _authSub?.cancel();
+    _authSub = null;
+    if (Supabase.instance.isInitialized) await Supabase.instance.dispose();
+    ready = false;
+    remote = const [];
+    lastSync = null;
+  }
+
+  /// Připojí vlastní Supabase projekt. Vrací chybu pro uživatele, nebo null.
+  Future<String?> connect(String url, String key) async {
+    final k = key.trim();
+    if (k.isEmpty) return 'Vlož veřejný klíč (publishable / anon).';
+    await _teardown();
+    await settings.setCloud(url, k);
+    await init();
+    return error;
+  }
+
+  /// Odpojí projekt: appka dál funguje jen lokálně.
+  Future<void> disconnect() async {
+    if (user != null) {
+      try {
+        await _db.auth.signOut();
+      } catch (_) {}
+    }
+    await _teardown();
+    await settings.setCloud('', '');
+    error = null;
+    notifyListeners();
   }
 
   void _onLibraryChanged() {
@@ -182,6 +232,10 @@ class SyncService extends ChangeNotifier {
       remote = [for (final r in data) CloudTrack.fromRow(r)];
       await _syncPlaylists();
       lastSync = DateTime.now();
+    } on PostgrestException catch (e) {
+      error = e.code == '42P01' || e.code == 'PGRST205' || e.code == 'PGRST204'
+          ? 'V tvém Supabase chybí tabulky Musicore. Spusť SQL skript z návodu (Nastavení → Cloud).'
+          : 'Synchronizace selhala: ${e.message}';
     } catch (e) {
       error = 'Synchronizace selhala: $e';
     } finally {

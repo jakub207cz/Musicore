@@ -88,14 +88,20 @@ class _CloudPageState extends State<CloudPage> {
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 const Icon(Icons.cloud_outlined, size: 48),
                 const SizedBox(height: 12),
-                const Text(
-                    'Přihlas se a uvidíš tady skladby z ostatních zařízení.\n'
-                    'Jedním klikem si je stáhneš i sem.',
+                Text(
+                    sync.configured
+                        ? 'Přihlas se a uvidíš tady skladby z ostatních zařízení.\n'
+                            'Jedním klikem si je stáhneš i sem.'
+                        : 'Cloud je volitelný. Připoj si vlastní Supabase projekt '
+                            '(zdarma) a tvoje knihovna i playlisty budou na všech '
+                            'tvých zařízeních.\nBez něj Musicore funguje normálně lokálně.',
                     textAlign: TextAlign.center),
                 const SizedBox(height: 12),
                 FilledButton(
                     onPressed: widget.openSettings,
-                    child: const Text('Přihlásit v Nastavení')),
+                    child: Text(sync.configured
+                        ? 'Přihlásit v Nastavení'
+                        : 'Nastavit cloud')),
               ]),
             ),
           );
