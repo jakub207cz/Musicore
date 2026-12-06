@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 
 import '../sources/music_source.dart';
 import '../sources/title_cleaner.dart';
+import 'background_downloads.dart';
 import 'download_index.dart';
 import 'genre_lookup.dart';
 import 'settings.dart';
@@ -21,7 +22,20 @@ class DownloadManager extends ChangeNotifier {
   final Future<void> Function() onDownloaded;
 
   final Map<String, double> _progress = {};
+  final Map<String, String> _titles = {};
   final Map<String, String> _errors = {};
+
+  @override
+  void notifyListeners() {
+    super.notifyListeners();
+    if (_progress.isEmpty) {
+      BackgroundDownloads.update(0);
+    } else {
+      final id = _progress.keys.first;
+      BackgroundDownloads.update(_progress.length,
+          title: _titles[id], progress: _progress[id]);
+    }
+  }
 
   double? progressOf(String id) => _progress[id];
   String? errorOf(String id) => _errors[id];
@@ -31,6 +45,7 @@ class DownloadManager extends ChangeNotifier {
     if (isDownloading(t.id)) return;
     _errors.remove(t.id);
     _progress[t.id] = 0;
+    _titles[t.id] = '${t.artist} – ${t.title}';
     notifyListeners();
     final dir = settings.musicDir;
     final base = p.join(dir, safeFileName(t.artist),
@@ -49,10 +64,12 @@ class DownloadManager extends ChangeNotifier {
       await DownloadIndex.add(dir, '$base.$ext',
           title: t.title, artist: t.artist, sourceId: t.id, genre: foundGenre);
       _progress.remove(t.id);
+      _titles.remove(t.id);
       notifyListeners();
       await onDownloaded();
     } catch (e) {
       _progress.remove(t.id);
+      _titles.remove(t.id);
       _errors[t.id] = e.toString();
       notifyListeners();
     }

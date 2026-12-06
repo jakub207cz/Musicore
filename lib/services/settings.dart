@@ -56,6 +56,10 @@ class Settings extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Úvodní stránka (přihlášení) se ukazuje jen při prvním spuštění.
+  bool get onboarded => _prefs.getBool('onboarded') ?? false;
+  Future<void> setOnboarded() => _prefs.setBool('onboarded', true);
+
   /// Vlastní Supabase projekt uživatele (prázdné = jen offline).
   String get cloudUrl => _prefs.getString('cloudUrl') ?? '';
   String get cloudKey => _prefs.getString('cloudKey') ?? '';

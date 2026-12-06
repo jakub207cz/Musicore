@@ -9,6 +9,7 @@ import 'services/app_services.dart';
 import 'services/media_notification.dart';
 import 'services/settings.dart';
 import 'ui/home_page.dart';
+import 'ui/welcome_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,7 +21,11 @@ Future<void> main() async {
   final support = await getApplicationSupportDirectory();
   await app.playlists.load(File(p.join(support.path, 'playlists.json')));
   await app.mix.load(File(p.join(support.path, 'mix.json')));
-  app.sync.init();
+  // Kvůli úvodní stránce potřebujeme vědět, jestli je uživatel přihlášený.
+  await app.sync.init().timeout(const Duration(seconds: 4), onTimeout: () {});
+  if (!app.settings.onboarded && app.sync.user != null) {
+    await app.settings.setOnboarded();
+  }
   runApp(MusicoreApp(app: app));
 }
 
@@ -78,7 +83,9 @@ class MusicoreApp extends StatelessWidget {
       themeMode: ThemeMode.system,
       theme: _theme(Brightness.light),
       darkTheme: _theme(Brightness.dark),
-      home: HomePage(app: app),
+      home: app.settings.onboarded
+          ? HomePage(app: app)
+          : WelcomePage(app: app),
     );
   }
 }
