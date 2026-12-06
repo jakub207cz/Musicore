@@ -49,6 +49,9 @@ class PlaylistStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Počká, až se zapíšou všechny rozpracované změny.
+  Future<void> flush() => _writing;
+
   Future<void> _save() {
     final file = _file;
     if (file == null) return Future.value();

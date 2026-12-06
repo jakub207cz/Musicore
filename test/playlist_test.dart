@@ -97,7 +97,7 @@ void main() {
     expect(p.name, 'Na cestu'); // ruční název se nemění
     expect(changes, greaterThan(3));
 
-    await Future<void>.delayed(const Duration(milliseconds: 200));
+    await s.flush();
     final s2 = PlaylistStore();
     await s2.load(file);
     expect(s2.playlists.single.name, 'Na cestu');
