@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../services/app_services.dart';
 import '../services/settings.dart';
 import 'account_section.dart';
+import 'update_ui.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key, required this.app});
@@ -43,6 +44,8 @@ class _SettingsPageState extends State<SettingsPage> {
       listenable: settings,
       builder: (context, _) => ListView(children: [
         AccountSection(app: widget.app),
+        const Divider(),
+        UpdateSection(app: widget.app),
         const Divider(),
         const ListTile(
             title: Text('Hudba', style: TextStyle(fontWeight: FontWeight.bold))),

@@ -47,3 +47,5 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\musicore.exe"; Tasks: desktop
 
 [Run]
 Filename: "{app}\musicore.exe"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
+; Aktualizace z appky běží s /SILENT: po instalaci appku rovnou spustí.
+Filename: "{app}\musicore.exe"; Flags: nowait postinstall skipifnotsilent

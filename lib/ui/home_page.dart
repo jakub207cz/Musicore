@@ -7,6 +7,7 @@ import 'library_page.dart';
 import 'now_playing_bar.dart';
 import 'playlist_ui.dart';
 import 'settings_page.dart';
+import 'update_ui.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key, required this.app});
@@ -23,6 +24,18 @@ class _HomePageState extends State<HomePage> {
   AppServices get app => widget.app;
 
   static const _settingsTab = 4;
+
+  @override
+  void initState() {
+    super.initState();
+    // Kontrola nové verze chvíli po spuštění, ať nezdržuje start.
+    Future.delayed(const Duration(seconds: 3), () async {
+      await app.updates.checkOnStartup();
+      if (mounted && app.updates.shouldPrompt) {
+        showUpdateDialog(context, app);
+      }
+    });
+  }
 
   static const _destinations = [
     (Icons.travel_explore_outlined, Icons.travel_explore, 'Objevovat'),

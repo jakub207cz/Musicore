@@ -12,12 +12,13 @@ import 'player_service.dart';
 import 'playlist_store.dart';
 import 'settings.dart';
 import 'sync_service.dart';
+import 'update_service.dart';
 
 /// Všechny služby appky na jednom místě.
 class AppServices {
   AppServices._(this.settings, this.source, this.library, this.player,
       this.downloads, this.discover, this.genres, this.sync, this.playlists,
-      this.ytPlaylists, this.mix);
+      this.ytPlaylists, this.mix, this.updates);
 
   final Settings settings;
   final MusicSource source;
@@ -30,6 +31,7 @@ class AppServices {
   final PlaylistStore playlists;
   final YoutubePlaylists ytPlaylists;
   final MixStore mix;
+  final UpdateService updates;
 
   static AppServices create(Settings settings) {
     final source = YoutubeSource();
@@ -60,6 +62,7 @@ class AppServices {
         SyncService(library, playlists, settings),
         playlists,
         yt,
-        MixStore());
+        MixStore(),
+        UpdateService());
   }
 }
