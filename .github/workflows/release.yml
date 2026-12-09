@@ -97,13 +97,16 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > android/app/release.jks
+            # Secrets uložené z Windows můžou mít CR/LF nebo BOM: necháme jen znaky base64.
+            printf '%s' "$KEYSTORE_BASE64" | tr -cd 'A-Za-z0-9+/=' | base64 -d > android/app/release.jks
+            clean() { printf '%s' "$1" | tr -d '\r\n' | sed 's/^\xEF\xBB\xBF//'; }
             {
               echo "storeFile=release.jks"
-              echo "storePassword=$KEYSTORE_PASSWORD"
-              echo "keyAlias=$KEY_ALIAS"
-              echo "keyPassword=$KEY_PASSWORD"
+              echo "storePassword=$(clean "$KEYSTORE_PASSWORD")"
+              echo "keyAlias=$(clean "$KEY_ALIAS")"
+              echo "keyPassword=$(clean "$KEY_PASSWORD")"
             } > android/key.properties
+            keytool -list -keystore android/app/release.jks -storepass "$(clean "$KEYSTORE_PASSWORD")" -alias "$(clean "$KEY_ALIAS")" > /dev/null
             echo "APK bude podepsané release klíčem."
           else
             # Debug klíč je na každém běhu jiný, takové APK nejde nainstalovat
