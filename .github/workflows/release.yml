@@ -106,7 +106,13 @@ jobs:
             } > android/key.properties
             echo "APK bude podepsané release klíčem."
           else
-            echo "::warning::Secrets ANDROID_KEYSTORE_* nejsou nastavené, APK se podepíše debug klíčem."
+            # Debug klíč je na každém běhu jiný, takové APK nejde nainstalovat
+            # přes předchozí verzi. Pro vydání ho proto nepustíme.
+            if [[ "$GITHUB_REF" == refs/tags/v* || "${{ inputs.release }}" == "true" ]]; then
+              echo "::error::Chybí secrets ANDROID_KEYSTORE_*: vydání by šlo nainstalovat jen po odinstalaci appky."
+              exit 1
+            fi
+            echo "::warning::Secrets ANDROID_KEYSTORE_* nejsou nastavené, APK se podepíše debug klíčem (jen pro testování)."
           fi
       - run: flutter pub get
       - run: flutter build apk --release --split-per-abi --target-platform android-arm64 --build-name=${{ env.VERSION }} --build-number=${{ github.run_number }}
