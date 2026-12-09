@@ -16,7 +16,7 @@ Future<void> main() async {
   MediaKit.ensureInitialized();
   final settings = await Settings.load();
   final app = AppServices.create(settings);
-  await MusicoreAudioHandler.initIfSupported(app.player);
+  await MusicoreAudioHandler.initIfSupported(app);
   app.library.init();
   final support = await getApplicationSupportDirectory();
   await app.playlists.load(File(p.join(support.path, 'playlists.json')));
