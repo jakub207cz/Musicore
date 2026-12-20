@@ -111,13 +111,18 @@ List<PlaylistItem> mixCandidates(MixSettings s,
 }
 
 /// Skladby mixu po všech filtrech.
+/// [hide] vyřadí skladby označené „Nelíbí se mi“.
 List<PlaylistItem> buildMix(MixSettings s,
         {required List<PlaylistItem> library,
-        required List<Playlist> playlists}) =>
+        required List<Playlist> playlists,
+        bool Function(PlaylistItem i)? hide}) =>
     [
       for (final i
           in mixCandidates(s, library: library, playlists: playlists))
-        if (s.allowsArtist(i.artist) && !s.excludedKeys.contains(i.key)) i
+        if (s.allowsArtist(i.artist) &&
+            !s.excludedKeys.contains(i.key) &&
+            !(hide?.call(i) ?? false))
+          i
     ];
 
 /// Uloží nastavení mixu do souboru vedle playlistů.

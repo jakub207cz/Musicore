@@ -32,8 +32,12 @@ class _DiscoverPageState extends State<DiscoverPage> {
     final app = widget.app;
     final d = app.discover;
     return ListenableBuilder(
-      listenable: Listenable.merge([d, app.downloads, app.library, app.player]),
+      listenable: Listenable.merge(
+          [d, app.downloads, app.library, app.player, app.dislikes]),
       builder: (context, _) {
+        // Skladby „Nelíbí se mi“ se ve výsledcích neukazují.
+        final results =
+            d.results.where((t) => !app.dislikes.hidesOnline(t)).toList();
         return Column(children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
@@ -95,15 +99,15 @@ class _DiscoverPageState extends State<DiscoverPage> {
                             itemBuilder: (context, i) =>
                                 _playlistTile(d.playlists[i]),
                           ))
-                    : d.results.isEmpty
+                    : results.isEmpty
                         ? const Center(
                             child: Text(
                                 'Najdi interpreta nebo skladbu.\n'
                                 'Klik přehraje a pak hrají podobné, šipka stáhne, + přidá do playlistu.',
                                 textAlign: TextAlign.center))
                         : ListView.builder(
-                            itemCount: d.results.length,
-                            itemBuilder: (context, i) => _tile(d.results, i),
+                            itemCount: results.length,
+                            itemBuilder: (context, i) => _tile(results, i),
                           ),
           ),
         ]);

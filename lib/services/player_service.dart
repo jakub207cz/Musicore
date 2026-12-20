@@ -78,6 +78,12 @@ class PlayerService extends ChangeNotifier {
 
   bool isOnline(Track t) => t.path.startsWith('yt:');
 
+  /// Skladby „Nelíbí se mi“: nehrají automaticky ani v doporučeních.
+  bool Function(Track t) isHidden = (_) => false;
+
+  /// YouTube id skrytých skladeb (vyřadí je z doporučení).
+  Set<String> Function() hiddenIds = () => const {};
+
   /// Skladba bez odkazu, kterou při přehrání dohledáme ve zdroji.
   bool isPending(Track t) => t.path.startsWith('q:');
 
@@ -120,15 +126,31 @@ class PlayerService extends ChangeNotifier {
 
   /// Název playlistu, který právě hraje (pro časovač „po playlistu“).
   String? playlistName;
+
+  /// Id playlistu, který právě hraje ('mix' = Můj mix).
+  String? playlistId;
   int _playlistEnd = -1;
   bool sleepAfterPlaylist = false;
 
+  /// Přehraje frontu. Skryté skladby vynechá, kromě té, na kterou
+  /// uživatel sám klikl ([index]).
   Future<void> playQueue(List<Track> tracks, int index) async {
     playlistName = null;
+    playlistId = null;
     _playlistEnd = -1;
     if (sleepAfterPlaylist) cancelSleep(notify: false);
-    _queue = List.of(tracks);
-    await _playAt(index);
+    final q = <Track>[];
+    var start = 0;
+    for (var i = 0; i < tracks.length; i++) {
+      if (i == index) {
+        start = q.length;
+      } else if (isHidden(tracks[i])) {
+        continue;
+      }
+      q.add(tracks[i]);
+    }
+    _queue = q;
+    await _playAt(start);
   }
 
   /// Přehraje playlist; [shuffle] zamíchá pořadí.
@@ -136,12 +158,14 @@ class PlayerService extends ChangeNotifier {
     var tracks = [for (final i in p.items) trackForItem(i)];
     if (tracks.isEmpty) return;
     if (shuffle) {
-      tracks = tracks..shuffle(Random());
+      tracks = tracks.where((t) => !isHidden(t)).toList()..shuffle(Random());
+      if (tracks.isEmpty) return;
       index = 0;
     }
     await playQueue(tracks, index);
     playlistName = p.name;
-    _playlistEnd = tracks.length - 1;
+    playlistId = p.id;
+    _playlistEnd = _queue.length - 1;
     notifyListeners();
   }
 
@@ -290,14 +314,15 @@ class PlayerService extends ChangeNotifier {
         seedId = found.first.id;
       }
       final recs = await recommender.similarTo(seedId,
-          exclude: _played, artist: seed.artist);
-      if (recs.isEmpty) return false;
+          exclude: {..._played, ...hiddenIds()}, artist: seed.artist);
       final inQueue = {for (final q in _queue) q.sourceId};
-      _queue = [
-        ..._queue,
-        for (final r in recs.where((r) => !inQueue.contains(r.id)).take(10))
-          fromOnline(r)
-      ];
+      final fresh = [
+        for (final r in recs)
+          if (!inQueue.contains(r.id) && !isHidden(fromOnline(r)))
+            fromOnline(r)
+      ].take(10).toList();
+      if (fresh.isEmpty) return false;
+      _queue = [..._queue, ...fresh];
       return true;
     } catch (_) {
       return false;
@@ -376,6 +401,53 @@ class PlayerService extends ChangeNotifier {
     sleepAfterTrack = false;
     sleepAfterPlaylist = false;
     if (notify) notifyListeners();
+  }
+
+  /// Vyřadí z fronty právě hranou skladbu i její další výskyty
+  /// ([sameSong]) a pustí následující. Po konci fronty pokračuje jako
+  /// po dohrání (opakování, doporučení), prázdná fronta zastaví.
+  Future<void> dropCurrent(bool Function(Track t) sameSong) async {
+    final cur = _index;
+    if (cur < 0 || cur >= _queue.length) return;
+    final q = <Track>[];
+    var next = cur;
+    var end = _playlistEnd;
+    for (var i = 0; i < _queue.length; i++) {
+      final drop = i == cur || sameSong(_queue[i]);
+      if (!drop) {
+        q.add(_queue[i]);
+        continue;
+      }
+      if (i < cur) next--;
+      if (_playlistEnd >= 0 && i <= _playlistEnd) end--;
+    }
+    _queue = q;
+    _playlistEnd = _playlistEnd >= 0 ? end : -1;
+    if (q.isEmpty) {
+      _index = -1;
+      await player.stop();
+      notifyListeners();
+      return;
+    }
+    if (next < q.length) {
+      await _playAt(next);
+      return;
+    }
+    // Byla poslední: chováme se jako po jejím dohrání.
+    _index = q.length - 1;
+    final hadNext = repeat == LoopMode.all ||
+        (radio && await _appendRecommendations());
+    if (hadNext) {
+      await _playAt(_index + 1 < _queue.length ? _index + 1 : 0);
+    } else {
+      await player.stop();
+      notifyListeners();
+    }
+  }
+
+  /// Playlist, který právě hraje, přišel o skladbu (bez přerušení).
+  void playlistShrunk() {
+    if (_playlistEnd > 0) _playlistEnd--;
   }
 
   /// Po stažení nahradí online položku ve frontě souborem (bez přerušení).

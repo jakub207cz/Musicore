@@ -109,6 +109,12 @@ class PlaylistStore extends ChangeNotifier {
     return fresh.length;
   }
 
+  /// Vloží položku zpět na pozici [index] (vrácení odebrání).
+  void insertAt(Playlist p, int index, PlaylistItem item) {
+    p.items = [...p.items]..insert(index.clamp(0, p.items.length), item);
+    _changed(p);
+  }
+
   void removeAt(Playlist p, int index) {
     p.items = [...p.items]..removeAt(index);
     _changed(p);

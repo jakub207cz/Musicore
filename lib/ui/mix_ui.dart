@@ -16,7 +16,9 @@ List<PlaylistItem> _libraryItems(AppServices app) =>
 
 /// Skladby mixu podle aktuálního nastavení.
 List<PlaylistItem> currentMix(AppServices app) => buildMix(app.mix.settings,
-    library: _libraryItems(app), playlists: app.playlists.playlists);
+    library: _libraryItems(app),
+    playlists: app.playlists.playlists,
+    hide: app.dislikes.hidesItem);
 
 /// Mix jako dočasný playlist pro přehrávač.
 Playlist mixPlaylist(List<PlaylistItem> items) => Playlist(
@@ -120,7 +122,8 @@ class _MixPageState extends State<MixPage> {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: Listenable.merge(
-          [app.mix, app.playlists, app.library, app.downloads, app.player]),
+          [app.mix, app.playlists, app.library, app.downloads, app.player,
+            app.dislikes]),
       builder: (context, _) {
         final items = currentMix(app);
         final tracks = [for (final i in items) app.player.trackForItem(i)];

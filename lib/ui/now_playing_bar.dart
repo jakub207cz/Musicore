@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../services/app_services.dart';
 import '../services/player_service.dart';
 import 'artwork.dart';
+import 'dislike_ui.dart';
 import 'now_playing_page.dart';
 import 'player_controls.dart';
 import 'playlist_ui.dart';
@@ -111,6 +112,7 @@ class NowPlayingBar extends StatelessWidget {
                     art,
                     const SizedBox(width: 12),
                     info,
+                    DislikeCurrentIcon(app: app),
                     AddCurrentToPlaylistIcon(app: app),
                     DownloadCurrentButton(app: app),
                     IconButton(
