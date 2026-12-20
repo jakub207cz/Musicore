@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../services/app_services.dart';
 import '../services/settings.dart';
 import 'account_section.dart';
+import 'dislike_ui.dart';
 import 'update_ui.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -75,6 +76,7 @@ class _SettingsPageState extends State<SettingsPage> {
           enabled: !_filling,
           onTap: _fillGenres,
         ),
+        DislikedSongsTile(app: widget.app),
         const Divider(),
         const ListTile(
             title: Text('Kvalita stahování',

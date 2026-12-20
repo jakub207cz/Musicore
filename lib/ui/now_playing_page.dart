@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../services/app_services.dart';
 import '../services/player_service.dart';
 import 'artwork.dart';
+import 'dislike_ui.dart';
 import 'player_controls.dart';
 import 'playlist_ui.dart';
 
@@ -184,6 +185,8 @@ class NowPlayingPage extends StatelessWidget {
                 AddCurrentToPlaylistButton(app: app),
               ],
             ),
+            const SizedBox(height: 8),
+            CurrentTrackActions(app: app),
             if (!wide) ...[
               const SizedBox(height: 16),
               SizedBox(height: 320, child: _queue(context, player)),

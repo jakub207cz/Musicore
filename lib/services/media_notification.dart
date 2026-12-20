@@ -125,7 +125,8 @@ class MusicoreAudioHandler extends BaseAudioHandler with SeekHandler {
         library: [
           for (final t in app.library.library.tracks) PlaylistItem.fromTrack(t)
         ],
-        playlists: app.playlists.playlists);
+        playlists: app.playlists.playlists,
+        hide: app.dislikes.hidesItem);
     if (mix.isNotEmpty) {
       await app.player.playPlaylist(_mixPlaylist(mix), shuffle: true);
       return;
@@ -175,14 +176,21 @@ class MusicoreAudioHandler extends BaseAudioHandler with SeekHandler {
       label: 'Opakovat',
       name: 'repeat',
     );
+    // „Nelíbí se mi“: v oznámení, na zamykací obrazovce i v Android Auto.
+    final dislikeControl = MediaControl.custom(
+      androidIcon: 'drawable/ic_thumb_down',
+      label: 'Nelíbí se mi',
+      name: 'dislike',
+    );
     final state = PlaybackState(
       controls: [
+        dislikeControl,
         MediaControl.skipToPrevious,
         p.playing ? MediaControl.pause : MediaControl.play,
         MediaControl.skipToNext,
         repeatControl,
       ],
-      androidCompactActionIndices: const [0, 1, 2],
+      androidCompactActionIndices: const [1, 2, 3],
       systemActions: const {
         MediaAction.seek,
         MediaAction.play,
@@ -261,7 +269,12 @@ class MusicoreAudioHandler extends BaseAudioHandler with SeekHandler {
 
   @override
   Future<void> customAction(String name, [Map<String, dynamic>? extras]) async {
-    if (name == 'repeat') p.toggleRepeat();
+    switch (name) {
+      case 'repeat':
+        p.toggleRepeat();
+      case 'dislike':
+        await app.dislikeCurrent();
+    }
   }
 
   // ---- Android Auto: procházení ----

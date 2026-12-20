@@ -21,6 +21,7 @@ Future<void> main() async {
   final support = await getApplicationSupportDirectory();
   await app.playlists.load(File(p.join(support.path, 'playlists.json')));
   await app.mix.load(File(p.join(support.path, 'mix.json')));
+  await app.dislikes.load(File(p.join(support.path, 'dislikes.json')));
   // Kvůli úvodní stránce potřebujeme vědět, jestli je uživatel přihlášený.
   await app.sync.init().timeout(const Duration(seconds: 4), onTimeout: () {});
   if (!app.settings.onboarded && app.sync.user != null) {

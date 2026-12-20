@@ -24,6 +24,17 @@ class PlaylistItem {
       ? 'yt:$sourceId'
       : 'm:${artist.trim().toLowerCase()}|${title.trim().toLowerCase()}';
 
+  /// Klíč podle interpreta a názvu: stejná skladba i bez odkazu na zdroj
+  /// (položka bez id se při přehrání dohledá a id dostane až pak).
+  String get nameKey =>
+      'm:${artist.trim().toLowerCase()}|${title.trim().toLowerCase()}';
+
+  /// Stejná skladba (podle id nebo interpreta a názvu).
+  bool sameSongAs(PlaylistItem o) =>
+      key == o.key ||
+      (sourceId != null && sourceId == o.sourceId) ||
+      nameKey == o.nameKey;
+
   factory PlaylistItem.fromTrack(Track t) => PlaylistItem(
         title: t.title,
         artist: t.artist,
